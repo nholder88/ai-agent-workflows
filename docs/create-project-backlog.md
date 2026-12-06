@@ -2,14 +2,14 @@
 
 ## Overview
 
-This backlog maps the create-project architecture to concrete implementation tasks. Tasks are organized to align with GitHub issues #32-#36, with separation between reusable base-platform work and Nigel-specific overlay work.
+This backlog maps the create-project architecture to concrete implementation tasks. Tasks are organized to align with GitHub issues #32-#36, with separation between reusable base-platform work and preset overlay work.
 
 **Dependency Order**: #32 → #33 → #34 → #35 → #36
 
 ## Task Categories
 
 - **Base Platform**: Reusable scaffolding infrastructure for any user
-- **Nigel Overlay**: Nigel-specific presets and defaults
+- **Preset Overlay**: Opinionated presets and defaults
 - **Infrastructure**: Testing, CI, documentation
 
 ---
@@ -180,7 +180,7 @@ export interface CreateContext {
     frontend?: string;  // e.g., 'nextjs'
     backend?: string;   // e.g., 'python'
   };
-  preset?: string;      // e.g., 'nigel-react'
+  preset?: string;      // e.g., 'tanstack-tailwind'
   options: {
     skipSkills: boolean;
     skipTemplates: boolean;
@@ -954,11 +954,11 @@ function getRequiredSkills(stack: string): string[] {
 
 ---
 
-## Issue #35: Nigel React Preset
+## Issue #35: TanStack Tailwind Preset
 
-**Epic**: Add Nigel-specific preset for standardized React defaults
+**Epic**: Add preset for standardized Next.js and SvelteKit defaults
 
-**Category**: Nigel Overlay
+**Category**: Preset Overlay
 
 ### Task 35.1: Preset System Design
 **Component**: Preset Infrastructure
@@ -1028,18 +1028,18 @@ export function getPresetsForStack(stackKey: string): Preset[];
 
 ---
 
-### Task 35.2: Nigel React Preset Implementation
-**Component**: Preset / Nigel Overlay
+### Task 35.2: TanStack Tailwind Preset Implementation
+**Component**: Preset / Preset Overlay
 
-**Description**: Implement first Nigel-specific preset for React stack
+**Description**: Implement preset for Next.js and SvelteKit stacks
 
 **Preset Definition**:
 ```typescript
-// cli/lib/presets/nigel-react.preset.ts
-export const nigelReactPreset: Preset = {
-  name: 'nigel-react',
-  label: 'Nigel React Standard',
-  description: 'Opinionated React defaults: Zustand, TanStack Query, Tailwind, Vitest, Playwright',
+// cli/lib/presets/tanstack-tailwind.preset.ts
+export const tanstackTailwindPreset: Preset = {
+  name: 'tanstack-tailwind',
+  label: 'TanStack Tailwind',
+  description: 'Opinionated defaults: TanStack Query, Tailwind CSS, Vitest, Playwright',
   appliesTo: ['nextjs', 'sveltekit'],
   
   modifyContext(ctx) {
@@ -1047,7 +1047,7 @@ export const nigelReactPreset: Preset = {
       ...ctx,
       stateManagement: {
         serverState: 'TanStack Query',
-        clientState: 'Zustand',
+        clientState: ctx.stack === 'nextjs' ? 'Zustand' : 'Svelte Stores',
         formState: 'React Hook Form + Zod',
       },
       styling: 'Tailwind CSS',
@@ -1073,9 +1073,9 @@ export const nigelReactPreset: Preset = {
   },
   
   additionalRules: [
-    '## Nigel React Standard',
+    '## TanStack Tailwind Standard',
     '- Server state: TanStack Query only (no Redux, no Context for server data)',
-    '- Client state: Zustand stores, feature-scoped',
+    '- Client state: Zustand stores (Next.js) or Svelte stores (SvelteKit), feature-scoped',
     '- Forms: React Hook Form + Zod validation',
     '- Styling: Tailwind utility classes (no CSS modules)',
     '- Testing: Vitest for unit, Playwright for E2E',
@@ -1084,7 +1084,7 @@ export const nigelReactPreset: Preset = {
 ```
 
 **Implementation Steps**:
-1. Create `cli/lib/presets/nigel-react.preset.ts`
+1. Create `cli/lib/presets/tanstack-tailwind.preset.ts`
 2. Define preset with all defaults
 3. Register in preset registry
 4. Add preset to interactive wizard choices
@@ -1093,7 +1093,7 @@ export const nigelReactPreset: Preset = {
 **Acceptance Criteria**:
 - [ ] Preset is registered and discoverable
 - [ ] Preset appears in interactive wizard for Next.js projects
-- [ ] `create react my-app --preset nigel-react` applies preset
+- [ ] `create react my-app --preset tanstack-tailwind` applies preset
 - [ ] Generated package.json includes preset dependencies
 - [ ] Generated .cursor/rules includes preset rules
 - [ ] State management defaults match preset
@@ -1158,7 +1158,7 @@ export const nigelReactPreset: Preset = {
 ---
 
 ### Task 35.4: Preset Documentation
-**Component**: Documentation / Nigel Overlay
+**Component**: Documentation / Preset Overlay
 
 **Description**: Document how to use and author presets
 
@@ -1170,7 +1170,7 @@ export const nigelReactPreset: Preset = {
    - What presets affect
 
 2. **Available Presets**
-   - Nigel React Standard
+   - TanStack Tailwind
    - (Future presets)
 
 3. **Authoring Presets**
@@ -1257,7 +1257,7 @@ export const nigelReactPreset: Preset = {
 1. **Introduction**
    - What is scaffolding mode
    - vs install mode
-   - Hermes boundary
+   - Security and configuration principles
 
 2. **Getting Started**
    - Installation
@@ -1305,7 +1305,7 @@ export const nigelReactPreset: Preset = {
 - [ ] Guide covers all create-project features
 - [ ] Examples for each archetype
 - [ ] Troubleshooting section is helpful
-- [ ] Hermes boundary is explained
+- [ ] Security and configuration principles are explained
 - [ ] Links to architecture doc
 
 **Completion Checklist**:
@@ -1343,7 +1343,7 @@ export const nigelReactPreset: Preset = {
    - Verify monorepo structure (if applicable)
 
 4. **Create with Preset**
-   - Run create with nigel-react preset
+   - Run create with tanstack-tailwind preset
    - Verify preset packages
    - Verify preset rules
 
@@ -1455,56 +1455,6 @@ e2e-scaffold:
 
 ---
 
-### Task 36.5: Hermes Boundary Documentation
-**Component**: Documentation
-
-**Description**: Clearly document separation between this repo and Hermes
-
-**File**: Update `docs/create-project-architecture.md` and add `docs/hermes-boundary.md`
-
-**Content for hermes-boundary.md**:
-1. **Overview**
-   - What Hermes is
-   - What this repo is
-   - Why they're separate
-
-2. **What This Repo Owns**
-   - Engineering standards
-   - Template specifications
-   - Agent definitions
-   - Skills
-   - Project scaffolding
-
-3. **What Hermes Owns**
-   - Provider/model configuration
-   - API keys and credentials
-   - Model routing policy
-   - Runtime model parameters
-
-4. **Integration Points**
-   - Generated projects can reference Hermes
-   - Projects include Hermes client imports (if available)
-   - No Hermes config embedded in templates
-
-5. **Examples**
-   - OK: Import Hermes client library
-   - OK: Document how to configure Hermes
-   - NOT OK: Embed API keys
-   - NOT OK: Hardcode model names
-
-**Acceptance Criteria**:
-- [ ] Boundary is clearly defined
-- [ ] Examples show what's OK and not OK
-- [ ] Integration points are explained
-- [ ] Documentation is linked from README
-
-**Completion Checklist**:
-- [ ] Documentation written
-- [ ] Reviewed for clarity
-- [ ] Linked from README and architecture doc
-
----
-
 ## Summary of Work Separation
 
 ### Base Platform (Reusable)
@@ -1514,8 +1464,8 @@ e2e-scaffold:
 - Standards artifact generation (#34)
 - E2E tests and CI (#36)
 
-### Nigel Overlay (Specific)
-- Nigel React preset (#35)
+### Preset Overlay (Specific)
+- TanStack Tailwind preset (#35)
 - Preset system (enables future presets) (#35.1)
 
 ### Infrastructure
@@ -1577,7 +1527,7 @@ graph TD
     T34_3[34.3 Conventions Generator] --> T34_5
     T34_4[34.4 Skills Copier] --> T34_5
     
-    T35_1[35.1 Preset System Design] --> T35_2[35.2 Nigel React Preset]
+    T35_1[35.1 Preset System Design] --> T35_2[35.2 TanStack Tailwind Preset]
     T35_1 --> T35_3[35.3 Preset Application]
     T35_2 --> T35_3
     T35_3 --> T35_4[35.4 Preset Docs]
@@ -1590,5 +1540,4 @@ graph TD
     T36_1[36.1 README Updates]
     T36_2[36.2 Scaffolding Guide]
     T36_3 --> T36_4[36.4 CI Integration]
-    T36_5[36.5 Hermes Boundary Docs]
 ```

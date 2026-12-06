@@ -103,7 +103,7 @@ Added comprehensive materialization tests (`cli/lib/materializer.test.ts`):
 ## Out of Scope
 
 As specified in issue #48:
-- ❌ Nigel React preset overlay (#35)
+- ❌ TanStack Tailwind preset overlay (#35)
 - ❌ Full e2e docs polish (#36)
 - ❌ Replacing materializer with Yeoman/Plop
 - ❌ Angular scaffold (deferred per issue #51)
@@ -119,7 +119,7 @@ As specified in issue #48:
 6. ⏳ Commit, push, and create PR
 
 ### Follow-On Issues
-- Issue #35: Nigel React preset system
+- Issue #35: TanStack Tailwind preset system
 - Issue #36: E2E docs and polish
 - Issue #51: SvelteKit + Skeleton UI scaffold ✅ (Completed)
 - Future: Starters for other stacks (angular, go, dotnet, java, rust)
