@@ -81,7 +81,7 @@ describe('materializeProject', () => {
     assert.strictEqual(packageJson.dependencies['@tanstack/react-query'], '^5.59.0', 'Query should keep scaffold version');
     assert.strictEqual(packageJson.dependencies['zustand'], '^5.0.0', 'Zustand should keep scaffold version');
     assert.ok(packageJson.devDependencies['tailwindcss'], 'Tailwind should be in devDependencies');
-    assert.strictEqual(packageJson.devDependencies['vitest'], '^2.1.0', 'Vitest should keep scaffold version');
+    assert.strictEqual(packageJson.devDependencies['vitest'], '^2.1.9', 'Vitest should keep scaffold version');
     assert.strictEqual(packageJson.devDependencies['@playwright/test'], '^1.48.0', 'Playwright should keep scaffold version');
 
     // Verify NO duplicate config files (scaffold has .ts/.mjs)
@@ -136,7 +136,7 @@ describe('materializeProject', () => {
     // Verify preset did NOT add ANY devDependencies (scaffold already has everything)
     // SvelteKit scaffold has Tailwind 4, Vitest ^2.1, Playwright ^1.48
     assert.strictEqual(packageJson.devDependencies['tailwindcss'], '^4.0.0', 'Should have Tailwind 4 from scaffold, not ^3.4 from preset');
-    assert.strictEqual(packageJson.devDependencies['vitest'], '^2.1.0', 'Should have Vitest ^2.1 from scaffold, not ^1.0 from preset');
+    assert.strictEqual(packageJson.devDependencies['vitest'], '^2.1.9', 'Should have Vitest ^2.1 from scaffold, not ^1.0 from preset');
     assert.strictEqual(packageJson.devDependencies['@playwright/test'], '^1.48.0', 'Should have Playwright ^1.48 from scaffold, not ^1.40 from preset');
     
     // Verify no Tailwind 3 tooling was added
