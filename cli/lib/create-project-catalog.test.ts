@@ -43,7 +43,7 @@ describe('create-project-catalog', () => {
   it('returns valid presets', () => {
     const presets = getPresets();
     assert.ok(presets.length > 0);
-    assert.ok(presets.find((p) => p.value === 'nigel-react'));
+    assert.ok(presets.find((p) => p.value === 'tanstack-tailwind'));
   });
 
   it('returns default stacks', () => {
@@ -80,7 +80,7 @@ describe('create-project-catalog', () => {
   it('returns available presets for stack', () => {
     const presets = getAvailablePresets('nextjs');
     assert.ok(presets.length > 0);
-    assert.ok(presets.find((p) => p.value === 'nigel-react'));
+    assert.ok(presets.find((p) => p.value === 'tanstack-tailwind'));
   });
 
   it('returns empty presets for non-applicable stack', () => {

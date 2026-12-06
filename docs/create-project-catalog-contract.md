@@ -50,18 +50,13 @@ Archetypes are defined in code (`cli/lib/create-project-catalog.ts`). Stack opti
 ### 4. Ownership Boundaries
 
 **This repository (`ai-agent-workflows`) owns:**
-- ✅ Autocode engineering standards for all scaffolds
+- ✅ Engineering standards for all scaffolds
 - ✅ Template specifications and platform contracts
 - ✅ Stack catalog and allowlist
 - ✅ Skills library and agent definitions
 - ✅ Generated project-local standards artifacts
 
-**Hermes (separate system) owns:**
-- ❌ OpenRouter API keys and credentials
-- ❌ Model routing policy (which model for which task)
-- ❌ Provider selection and configuration
-
-See `docs/create-project-architecture.md` § "Hermes Boundary" for the complete separation of concerns.
+Generated projects never contain API keys, credentials, or model/provider settings.
 
 ## Enforcement
 
@@ -218,6 +213,3 @@ A: Hardcoding breaks the contract and allows inconsistent scaffolds. The catalog
 
 **Q: What if I need a one-off scaffold for an experimental framework?**  
 A: Create standards/templates in your fork, add a catalog entry, then propose upstream if it generalizes.
-
-**Q: Does the catalog control model/provider configuration?**  
-A: No. This repo owns engineering standards; Hermes owns model policy. See architecture docs § "Hermes Boundary".

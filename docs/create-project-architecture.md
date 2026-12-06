@@ -6,9 +6,9 @@ This document defines the architecture for evolving `ai-agent-workflows` from an
 
 ### Key Principles
 
-1. **Separation of Concerns**: Hermes global config owns provider/model routing policy. This repo owns project engineering standards, scaffolds, skills, and generated project-local rules.
+1. **Separation of Concerns**: This repo owns project engineering standards, scaffolds, skills, and generated project-local rules. Generated projects never contain API keys, credentials, or model/provider settings.
 2. **Reusable Base Platform**: Core scaffolding logic remains stack-agnostic and reusable.
-3. **Opinionated Overlays**: Nigel-specific presets compose over base templates without forking the template system.
+3. **Opinionated Overlays**: Presets compose over base templates without forking the template system.
 4. **Standards Alignment**: Template contracts, parity checks, and generated project rules stay synchronized through shared source-of-truth files.
 5. **Backward Compatibility**: Existing install mode remains unchanged.
 
@@ -18,7 +18,6 @@ This document defines the architecture for evolving `ai-agent-workflows` from an
 graph TB
     User[User/Developer]
     CLI[ai-agent-pack-install CLI]
-    Hermes[Hermes Global Config<br/>OpenRouter/Model Policy]
     Templates[templates/<br/>Stack Specs & Contracts]
     Skills[skills/<br/>Engineering Standards]
     Agents[agents/<br/>Agent Definitions]
@@ -30,20 +29,15 @@ graph TB
     CLI -->|read standards| Skills
     CLI -->|read definitions| Agents
     
-    CLI -.->|never reads| Hermes
-    
     CLI -->|generate| NewProject[New Project<br/>+ AGENTS.md<br/>+ .cursor/rules<br/>+ Standards Artifacts]
     
     CLI -->|install agents into| IDE[IDE/Editor<br/>Prompts Folder]
     
-    NewProject -.->|runtime model config| Hermes
-    
-    style Hermes fill:#f9f,stroke:#333,stroke-width:2px
     style CLI fill:#bbf,stroke:#333,stroke-width:2px
     style NewProject fill:#bfb,stroke:#333,stroke-width:2px
 ```
 
-**Key Boundary**: The CLI reads templates, skills, and agents from this repo but never reads or writes Hermes global config. Generated projects may reference Hermes at runtime for model routing, but scaffolding itself is config-agnostic.
+**Key Principle**: The CLI reads templates, skills, and agents from this repo. Generated projects never contain API keys, credentials, or model/provider settings.
 
 ## Core Architecture Components
 
@@ -95,8 +89,7 @@ The create-project capability requires five core components:
 - **Responsibility**: Apply opinionated defaults over base templates
 - **Location**: `cli/lib/presets/` (new directory)
 - **Examples**:
-  - `nigel-react.preset.ts` - React state/styling/testing defaults
-  - `nigel-api.preset.ts` - API patterns and conventions
+  - `tanstack-tailwind.preset.ts` - React state/styling/testing defaults
 - **Composition**: Presets modify materialization context before generation, not after
 
 ## Data Flow Architecture
@@ -115,7 +108,7 @@ flowchart TD
     Contracts[(platform-contracts.yaml)]
     
     Preset{Preset<br/>Selected?}
-    LoadPreset[Load Preset<br/>presets/nigel-react.ts]
+    LoadPreset[Load Preset<br/>presets/tanstack-tailwind.ts]
     
     Materialize[Materialization Engine<br/>materializer.ts]
     Templates[(templates/frontend-nextjs/<br/>templates/backend-python/)]
@@ -359,11 +352,11 @@ interface Preset {
 }
 ```
 
-**Example: Nigel React Preset**
+**Example: TanStack Tailwind Preset**
 ```typescript
-// cli/lib/presets/nigel-react.preset.ts
-export const nigelReactPreset: Preset = {
-  name: 'nigel-react',
+// cli/lib/presets/tanstack-tailwind.preset.ts
+export const tanstackTailwindPreset: Preset = {
+  name: 'tanstack-tailwind',
   appliesTo: ['nextjs', 'sveltekit'],
   
   modifyContext(ctx) {
@@ -371,7 +364,7 @@ export const nigelReactPreset: Preset = {
       ...ctx,
       stateManagement: {
         serverState: 'TanStack Query',
-        clientState: 'Zustand',
+        clientState: ctx.stack === 'nextjs' ? 'Zustand' : 'Svelte Stores',
         formState: 'React Hook Form + Zod',
       },
       styling: 'Tailwind CSS',
@@ -381,7 +374,7 @@ export const nigelReactPreset: Preset = {
       },
       additionalRules: [
         'Keep server state in query cache',
-        'Keep UI state in feature-local Zustand stores',
+        'Keep UI state in feature-local stores',
         'Use React Hook Form for all forms',
         'Use Zod for validation schemas',
       ],
@@ -414,7 +407,7 @@ export const nigelReactPreset: Preset = {
 
 **Preset Composition Rules**:
 - Presets modify context, not generated files directly
-- Multiple presets can compose (e.g., nigel-react + nigel-tailwind)
+- Multiple presets can compose
 - Base template remains canonical; presets are additive
 - Preset changes don't require template spec updates
 
@@ -534,7 +527,7 @@ ai-agent-pack-install create
 ai-agent-pack-install create react my-app
 
 # With preset
-ai-agent-pack-install create react my-app --preset nigel-react
+ai-agent-pack-install create react my-app --preset tanstack-tailwind
 
 # With stack override (when archetype supports multiple stacks)
 ai-agent-pack-install create frontend my-app --stack sveltekit
@@ -596,64 +589,9 @@ templates/frontend-nextjs/
 - Manifest lists applicable agents for the stack
 - Agents can reference project-local skills and rules
 
-## Hermes Boundary (Provider/Model Config)
+## Security and Configuration
 
-**Explicit Separation**:
-
-### What This Repo Owns
-✅ Project engineering standards (state management, testing, conventions)
-✅ Template specifications (required capabilities, routes, integrations)
-✅ Skills and agent definitions
-✅ Generated project-local rules (`.cursor/rules`)
-
-### What Hermes Owns
-❌ OpenRouter API keys and credentials
-❌ Model routing policy (which model for which task)
-❌ Provider selection (OpenRouter, Anthropic, OpenAI, etc.)
-❌ Model-specific parameters (temperature, max tokens, etc.)
-
-### Boundary Enforcement
-
-**In Templates**:
-- No API keys or credentials in any template file
-- No model names in template specs
-- No provider configuration in scaffolds
-- Templates may include placeholder comments about runtime config
-
-**In Generated Projects**:
-- No credentials in generated `.env.example` files
-- Generated rules reference "the configured model" without naming specific models
-- Documentation may link to Hermes setup instructions but not embed config
-
-**Example - What's OK**:
-```typescript
-// Generated project file
-import { openRouterClient } from '@/lib/openrouter';  // ✅ references client abstraction
-
-// Runtime client configured via Hermes global config
-const response = await openRouterClient.chat({ ... });  // ✅ uses runtime config
-```
-
-**Example - What's NOT OK**:
-```typescript
-// ❌ DO NOT EMBED in templates or generated projects:
-const client = new OpenRouterClient({
-  apiKey: 'sk-or-v1-...',          // ❌ credential
-  defaultModel: 'anthropic/claude', // ❌ model policy
-});
-```
-
-### Runtime Integration
-
-Generated projects **may** reference Hermes at runtime:
-1. Import Hermes client libraries (if available as npm packages)
-2. Read Hermes config from global location at runtime
-3. Include documentation on how to configure Hermes for the project
-
-Generated projects **must not** embed:
-1. Hermes configuration files
-2. API keys or provider credentials
-3. Model routing rules
+Generated projects never contain API keys, credentials, or model/provider settings. Templates and scaffolds do not embed configuration values that belong in runtime environment configuration.
 
 ## Extension Points for Future Work
 
@@ -678,7 +616,7 @@ export interface ArchetypeDefinition {
 
 ### Preset Extensibility
 
-**Current**: Nigel-specific presets in `cli/lib/presets/`
+**Current**: Built-in presets in `cli/lib/presets/`
 
 **Future**: 
 - User-defined presets in workspace `.ai-workflows/presets/`
@@ -729,9 +667,9 @@ Recommend implementing in phases aligned with existing issues #32-#36:
 - Copy workspace skills
 - Generate stack conventions document
 
-### Phase 4: Nigel React Preset (#35)
+### Phase 4: TanStack Tailwind Preset (#35)
 - Design preset system (`cli/lib/presets/`)
-- Implement `nigel-react.preset.ts`
+- Implement `tanstack-tailwind.preset.ts`
 - Preset application in materialization flow
 - Test preset composition
 
@@ -747,12 +685,12 @@ Recommend implementing in phases aligned with existing issues #32-#36:
 - ✅ User can run `ai-agent-pack-install create react my-app` and get a runnable Next.js project
 - ✅ Generated project includes `AGENTS.md` with stack-specific agents
 - ✅ Generated project includes `.cursor/rules` encoding state management and testing choices
-- ✅ Nigel preset applies standardized React defaults (Zustand + TanStack Query + Tailwind)
+- ✅ TanStack Tailwind preset applies standardized defaults (TanStack Query + Tailwind CSS + Testing)
 - ✅ Template parity validation continues to pass in CI
 - ✅ Existing install mode remains unchanged and functional
 
 ### Technical Success
-- ✅ No Hermes config or API keys in repo or generated projects
+- ✅ Generated projects never contain API keys, credentials, or model/provider settings
 - ✅ Generated artifacts traceable to template version
 - ✅ Preset system composes over base templates without forking
 - ✅ Template contracts remain single source of truth
@@ -766,4 +704,4 @@ Recommend implementing in phases aligned with existing issues #32-#36:
 
 ## Conclusion
 
-This architecture provides a clear path from the current install-focused CLI to a full project scaffolding system while preserving backward compatibility, maintaining standards alignment, and respecting the boundary with Hermes for provider/model configuration. The phased implementation plan aligns with existing issues #32-#36 and provides clear completion criteria for each phase.
+This architecture provides a clear path from the current install-focused CLI to a full project scaffolding system while preserving backward compatibility and maintaining standards alignment. Generated projects never contain API keys, credentials, or model/provider settings. The phased implementation plan aligns with existing issues #32-#36 and provides clear completion criteria for each phase.

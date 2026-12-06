@@ -8,7 +8,7 @@
  * - A stack appears in CLI only if it has standards/templates backing in this repo
  * - To add new options: create standards/templates first, then add catalog entry
  * - Archetypes (frontend/backend/fullstack/lib/cli) are top-level; stacks are subdivisions
- * - This repo owns Autocode engineering standards; Hermes owns provider/model config
+ * - This repo owns engineering standards; generated projects never contain API keys, credentials, or model/provider settings
  * 
  * See docs/create-project-catalog-contract.md for full contract specification.
  */
@@ -54,7 +54,7 @@ const ARCHETYPES: readonly ArchetypeDefinition[] = [
 ] as const;
 
 const PRESETS: readonly PresetDefinition[] = [
-  { value: 'nigel-react', name: 'Nigel React — Zustand + TanStack Query + Tailwind + Vitest', appliesTo: ['nextjs', 'sveltekit'] },
+  { value: 'tanstack-tailwind', name: 'TanStack Tailwind — TanStack Query + Tailwind CSS + Testing', appliesTo: ['nextjs', 'sveltekit'] },
 ] as const;
 
 const DEFAULT_STACKS: Readonly<Record<string, { frontend?: string; backend?: string }>> = {

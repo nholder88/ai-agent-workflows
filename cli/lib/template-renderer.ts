@@ -9,9 +9,9 @@ import { logger } from './logger.js';
  * Builds preset override information based on preset name and stack.
  */
 function buildPresetOverride(presetName: string, stackKey: string): PresetOverride {
-  if (presetName === 'nigel-react') {
+  if (presetName === 'tanstack-tailwind') {
     const override: PresetOverride = {
-      name: 'Nigel React',
+      name: 'TanStack Tailwind',
       serverState: 'TanStack Query',
       styling: 'Tailwind CSS',
       unitTesting: 'Vitest',

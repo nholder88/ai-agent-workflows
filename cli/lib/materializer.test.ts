@@ -61,13 +61,13 @@ describe('materializeProject', () => {
     assert.strictEqual(packageJson.name, 'test-frontend-app');
   });
 
-  it('should apply nigel-react preset to nextjs project', async () => {
+  it('should apply tanstack-tailwind preset to nextjs project', async () => {
     const ctx: CreateContext = {
       archetype: 'frontend',
       projectName: 'test-preset-app',
       outputPath: path.join(TEST_OUTPUT_DIR, 'test-preset-app'),
       frontendStack: 'nextjs',
-      preset: 'nigel-react',
+      preset: 'tanstack-tailwind',
       skipSkills: true,
       repoRoot,
     };
@@ -94,27 +94,27 @@ describe('materializeProject', () => {
 
     // Verify preset is documented in AGENTS.md
     const agentsMd = fs.readFileSync(path.join(ctx.outputPath, 'AGENTS.md'), 'utf8');
-    assert.ok(agentsMd.includes('Preset: Nigel React'), 'AGENTS.md should mention the preset');
+    assert.ok(agentsMd.includes('Preset: TanStack Tailwind'), 'AGENTS.md should mention the preset');
     assert.ok(agentsMd.includes('TanStack Query'), 'AGENTS.md should mention TanStack Query');
     assert.ok(agentsMd.includes('Zustand'), 'AGENTS.md should mention Zustand');
 
     // Verify preset is documented in .cursor/rules
     const cursorRules = fs.readFileSync(path.join(ctx.outputPath, '.cursor', 'rules'), 'utf8');
-    assert.ok(cursorRules.includes('Nigel React'), 'Cursor rules should mention the preset');
+    assert.ok(cursorRules.includes('TanStack Tailwind'), 'Cursor rules should mention the preset');
     assert.ok(cursorRules.includes('TanStack Query'), 'Cursor rules should mention TanStack Query');
 
     // Verify preset is documented in conventions.md
     const conventions = fs.readFileSync(path.join(ctx.outputPath, 'docs', 'conventions.md'), 'utf8');
-    assert.ok(conventions.includes('Nigel React'), 'Conventions should mention the preset');
+    assert.ok(conventions.includes('TanStack Tailwind'), 'Conventions should mention the preset');
   });
 
-  it('should apply nigel-react preset to sveltekit project', async () => {
+  it('should apply tanstack-tailwind preset to sveltekit project', async () => {
     const ctx: CreateContext = {
       archetype: 'frontend',
       projectName: 'test-sveltekit-preset-app',
       outputPath: path.join(TEST_OUTPUT_DIR, 'test-sveltekit-preset-app'),
       frontendStack: 'sveltekit',
-      preset: 'nigel-react',
+      preset: 'tanstack-tailwind',
       skipSkills: true,
       repoRoot,
     };
@@ -145,7 +145,7 @@ describe('materializeProject', () => {
 
     // Verify preset is documented (documents standards even when deps already exist)
     const agentsMd = fs.readFileSync(path.join(ctx.outputPath, 'AGENTS.md'), 'utf8');
-    assert.ok(agentsMd.includes('Preset: Nigel React'), 'AGENTS.md should mention the preset');
+    assert.ok(agentsMd.includes('Preset: TanStack Tailwind'), 'AGENTS.md should mention the preset');
     assert.ok(agentsMd.includes('TanStack Query'), 'AGENTS.md should mention TanStack Query');
   });
 
