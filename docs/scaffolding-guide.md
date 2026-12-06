@@ -112,12 +112,12 @@ Generated markdown documenting:
 - Required capabilities from platform contracts
 - Links to relevant skills and agents
 
-## Hermes Boundary
+## Security and Configuration
 
 ### What This Repo Owns
 
 ✅ **Engineering Standards**
-- State management patterns (Zustand + TanStack Query for React)
+- State management patterns (TanStack Query + Zustand/Svelte stores)
 - Testing frameworks (Vitest + Playwright)
 - Code organization and conventions
 - Platform capabilities (feature flags, reporting, admin)
@@ -132,35 +132,9 @@ Generated markdown documenting:
 - Testing skills (test-frontend-unit, test-backend-unit)
 - Agent definitions (orchestrator, implementers, reviewers)
 
-### What Hermes Owns
+### Configuration Boundary
 
-❌ **Runtime Configuration** (NOT in this repo)
-- OpenRouter API keys and credentials
-- Model routing policy (which model for which task)
-- Provider selection (OpenRouter, Anthropic, OpenAI)
-- Model parameters (temperature, max tokens)
-
-### Boundary Enforcement
-
-Generated projects:
-- **Never** contain API keys or credentials
-- **Never** specify model names or provider configuration
-- **May** reference Hermes client abstractions at runtime
-- **May** include documentation links to Hermes setup
-
-**Example of correct boundary:**
-
-```typescript
-// ✅ GOOD: References runtime config abstraction
-import { openRouterClient } from '@/lib/openrouter';
-const response = await openRouterClient.chat({ ... });
-
-// ❌ BAD: Embeds credentials (never do this)
-const client = new OpenRouterClient({
-  apiKey: 'sk-or-v1-...',  // ❌ credential
-  defaultModel: 'claude',  // ❌ model policy
-});
-```
+Generated projects never contain API keys, credentials, or model/provider settings. Configuration values belong in runtime environment configuration, not in templates or scaffolds.
 
 ## Stack Catalog Contract
 
@@ -265,8 +239,8 @@ All variables are replaced during materialization. Files without variables are c
 Presets will allow applying opinionated defaults over base templates without forking:
 
 ```bash
-# Apply Nigel's React preset
-ai-agent-pack-install create frontend my-app --preset nigel-react
+# Apply TanStack Tailwind preset
+ai-agent-pack-install create frontend my-app --preset tanstack-tailwind
 ```
 
 **What presets will do:**
@@ -275,8 +249,8 @@ ai-agent-pack-install create frontend my-app --preset nigel-react
 - Include extra standards rules in `.cursor/rules`
 - Compose over base templates (not replace them)
 
-**Example preset: nigel-react**
-- State: Zustand + TanStack Query + React Hook Form
+**Example preset: tanstack-tailwind**
+- State: TanStack Query + Zustand (Next.js) or Svelte stores (SvelteKit)
 - Styling: Tailwind CSS
 - Testing: Vitest + Playwright
 - Additional rules for form validation and error boundaries

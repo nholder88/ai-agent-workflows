@@ -1,6 +1,6 @@
 # ai-agent-workflows
 
-> Installable pack of 32 custom AI agents, stack templates, and a skills library for Cursor and VS Code.
+> Installable pack of 33 custom AI agents, stack templates, and a skills library for Cursor, VS Code, and Claude Code.
 
 ## Problem
 
@@ -12,48 +12,27 @@ A published npm package / CLI (`ai-agent-pack-install`) that installs a curated 
 
 ## Approach
 
-Node 20 + TypeScript CLI built on `@inquirer/prompts` and `ajv`. Agents are plain `.agent.md` files with YAML frontmatter defining handoffs. Ten stack templates (Next.js, SvelteKit, Angular, backend Node, .NET, Python, Go, Java, Rust, web) share a parity validator. IDE targets are pluggable via an adapter registry (`cli/tools.registry.json` + `cli/lib/adapters.ts`), currently with VS Code and Cursor adapters.
+Node 20 + TypeScript CLI built on `@inquirer/prompts` and `ajv`. Agents are plain `.agent.md` files with YAML frontmatter defining handoffs. Ten stack templates (Next.js, SvelteKit, Angular, backend Node, .NET, Python, Go, Java, Rust, web) share a parity validator. IDE targets are pluggable via an adapter registry (`cli/tools.registry.json` + `cli/lib/adapters.ts`), currently with VS Code, Cursor, and Claude Code adapters.
 
 ## Implemented features
 
-- 32 `*.agent.md` agent definitions covering orchestrator, implementers, reviewers, and specialists
+- 33 `*.agent.md` agent definitions covering orchestrator, implementers, reviewers, and specialists
 - Embedded OpenSpec command workflow in the agent pipeline (`openspec propose` then `openspec apply`)
-- 10 stack templates (frontend + backend variants) with shared contracts and CI workflow templates
+- 4 full stack scaffolds (Next.js, SvelteKit, NestJS, Python FastAPI) with real starter code, tests, and config
+- 6 additional stack templates with standards and specs (Go, .NET, Java, Rust, Angular, web)
 - Deduplicated skills library organized by category
 - `ai-agent-pack-install` CLI with an interactive wizard and non-interactive `--yes` mode
 - Tool registry and adapter system (`adapters.ts`, `paths.ts`, `pipeline.ts`, `registry.ts`)
 - Template parity validator (`templates/tools/validate-parity.ts`) with its own test suite
-- Windows PowerShell + macOS shell installers with uninstall manifests
 - Companion docs folders (Database, Deploy, Design, Testing, Strategy, etc.)
 
 ## What's left to reach the goal
 
-- [ ] Publish the package to npm (currently installed only from a local path or `npm link`)
-- [ ] Build the "optional" MSI / PKG installers the README mentions
+- [ ] Publish the package to npm
 - [ ] Add cross-IDE integration test evidence
+- [ ] Complete remaining stack scaffolds (Go, .NET, Java, Rust, Angular, web)
 
 ## Getting started
-
-### From npm (recommended)
-
-The package is published as a **private** scoped module (`@nholder88/ai-agent-workflows-tools`). Installers need npm login and access to that scope (or a token with read access).
-
-```bash
-# Interactive install into VS Code / Cursor / Claude Code user paths
-npx @nholder88/ai-agent-workflows-tools
-
-# Or install globally
-npm install -g @nholder88/ai-agent-workflows-tools
-ai-agent-pack-install
-
-# Non-interactive
-npx @nholder88/ai-agent-workflows-tools --yes --targets vscode,cursor
-
-# Help
-ai-agent-pack-install --help
-```
-
-### From a clone (development)
 
 ```bash
 npm install
@@ -74,27 +53,27 @@ npm run templates:validate-parity
 This CLI operates in two distinct modes:
 
 ### Install Mode (Default)
-Installs agents, skills, and templates into **existing** IDE configurations (VS Code, Cursor).
+Installs agents, skills, and templates into **existing** IDE configurations (VS Code, Cursor, Claude Code).
 
 ```bash
-# Interactive install into VS Code / Cursor prompts folders
-npx @nholder88/ai-agent-workflows-tools
+# Interactive install into VS Code / Cursor / Claude Code prompts folders
+npm run pack:install
 
 # Non-interactive install
-npx @nholder88/ai-agent-workflows-tools --yes --targets vscode,cursor
+npm run pack:install -- --yes --targets vscode,cursor
 ```
 
 **What it does:** Copies agent definitions, skills, and template references into your IDE's prompts directory. No project files are created.
 
 ### Create Mode (Project Scaffolding)
-Scaffolds **new projects** from templates with real application code, standards artifacts, and stack-specific agent configurations.
+Scaffolds new projects from templates. Projects include starter code, tests, and config.
 
 ```bash
 # Interactive wizard
-ai-agent-pack-install create
+npm run pack:install -- create
 
 # Scaffold specific project types (see examples below)
-ai-agent-pack-install create <archetype> <name> [options]
+npm run pack:install -- create <archetype> <name> [options]
 ```
 
 **What it does:** Creates a complete project directory with source code, tests, configuration, and generated standards artifacts (`AGENTS.md`, `.cursor/rules`, conventions).
@@ -126,13 +105,13 @@ Create mode generates three **authoritative** project-local standards artifacts 
 
 ```bash
 # Next.js frontend (default)
-ai-agent-pack-install create frontend my-app
+npm run pack:install -- create frontend my-app
 
 # SvelteKit frontend
-ai-agent-pack-install create frontend my-app --stack sveltekit
+npm run pack:install -- create frontend my-app --stack sveltekit
 
-# With Nigel React preset (standardized React defaults)
-ai-agent-pack-install create frontend my-app --stack nextjs --preset nigel-react --yes
+# With TanStack Tailwind preset (standardized defaults)
+npm run pack:install -- create frontend my-app --stack nextjs --preset tanstack-tailwind --yes
 ```
 
 **Generated artifacts:**
@@ -147,27 +126,15 @@ ai-agent-pack-install create frontend my-app --stack nextjs --preset nigel-react
 
 ```bash
 # NestJS backend (default)
-ai-agent-pack-install create backend api-service
+npm run pack:install -- create backend api-service
 
 # FastAPI Python backend
-ai-agent-pack-install create backend api-service --stack python
-
-# Golang Fiber backend
-ai-agent-pack-install create backend api-service --stack go
-
-# .NET Core backend
-ai-agent-pack-install create backend api-service --stack dotnet
-
-# Spring Boot Java backend
-ai-agent-pack-install create backend api-service --stack java
-
-# Rust Axum backend
-ai-agent-pack-install create backend api-service --stack rust
+npm run pack:install -- create backend api-service --stack python
 ```
 
 **Generated artifacts:**
 - Complete backend service with health, reports, and admin endpoints
-- TypeORM (NestJS), Pydantic (FastAPI), or equivalent for other stacks
+- TypeORM (NestJS) or Pydantic (FastAPI)
 - Unit and e2e tests
 - `AGENTS.md` with backend-specific agents
 - `.cursor/rules` with API conventions
@@ -176,10 +143,10 @@ ai-agent-pack-install create backend api-service --stack rust
 
 ```bash
 # Next.js frontend + FastAPI backend
-ai-agent-pack-install create fullstack customer-portal --frontend nextjs --backend python
+npm run pack:install -- create fullstack customer-portal --frontend nextjs --backend python
 
 # SvelteKit frontend + NestJS backend
-ai-agent-pack-install create fullstack customer-portal --frontend sveltekit --backend node_nestjs
+npm run pack:install -- create fullstack customer-portal --frontend sveltekit --backend node_nestjs
 ```
 
 **Generated artifacts:**
@@ -196,8 +163,8 @@ Presets provide curated, opinionated defaults for specific use cases. Presets wo
 - **Document opinions**: Standards are documented in `AGENTS.md`, `.cursor/rules`, and `conventions.md`
 - **Preserve scaffold configs**: No config file duplication or overwriting
 
-**`nigel-react`** — Standardized React project defaults (applies to nextjs, sveltekit)
-- **State Management:** TanStack Query (server) + Zustand (client)
+**`tanstack-tailwind`** — Standardized defaults for Next.js and SvelteKit projects
+- **State Management:** TanStack Query (server state) + Zustand (Next.js client) or Svelte stores (SvelteKit client)
 - **Styling:** Tailwind CSS
 - **Testing:** Vitest (unit) + Playwright (E2E)
 - **Next.js**: Adds Tailwind 3 tooling; scaffold already has Query ^5.59, Zustand ^5, Vitest ^2.1, Playwright ^1.48
@@ -207,19 +174,20 @@ Presets provide curated, opinionated defaults for specific use cases. Presets wo
 ### Available Stacks
 
 **Frontend:**
-- `nextjs` — Next.js 15 with Zustand + TanStack Query (✅ Full scaffold)
-- `sveltekit` — SvelteKit 2 with Skeleton UI + TanStack Query (✅ Full scaffold)
-- `angular` — Angular 17+ with NgRx (⏳ Deferred)
+- ✅ `nextjs` — Next.js 15 with Zustand + TanStack Query (full scaffold)
+- ✅ `sveltekit` — SvelteKit 2 with Skeleton UI + TanStack Query (full scaffold)
+- ⏳ `angular` — Angular 17+ with NgRx (standards defined)
+- ⏳ `web` — Vanilla web (standards defined)
 
 **Backend:**
-- `node_nestjs` — NestJS with TypeORM (✅ Full scaffold)
-- `python` — FastAPI with Pydantic (✅ Full scaffold)
-- `go` — Fiber framework (✅ Catalog entry)
-- `dotnet` — ASP.NET Core (✅ Catalog entry)
-- `java` — Spring Boot (✅ Catalog entry)
-- `rust` — Axum framework (✅ Catalog entry)
+- ✅ `node_nestjs` — NestJS with TypeORM (full scaffold)
+- ✅ `python` — FastAPI with Pydantic (full scaffold)
+- ⏳ `go` — Fiber framework (standards defined)
+- ⏳ `dotnet` — ASP.NET Core (standards defined)
+- ⏳ `java` — Spring Boot (standards defined)
+- ⏳ `rust` — Axum framework (standards defined)
 
-**Note:** Stacks marked "Catalog entry" have standards defined but scaffold implementation is pending. Interactive mode will show only fully implemented stacks.
+Stacks with ✅ have complete scaffolds with starter code, tests, and config. Stacks with ⏳ have standards defined but scaffold implementation is planned.
 
 ### Stack Catalog Contract
 
@@ -232,20 +200,7 @@ Available stack options are loaded from `templates/shared/stack-catalog.yaml` (t
 
 See `docs/create-project-catalog-contract.md` for the complete contract.
 
-### Scaffolding vs Hermes Boundary
-
-**This repo owns:**
-- Engineering standards (state management, testing, conventions)
-- Template specifications and platform contracts
-- Skills and agent definitions
-- Generated project-local rules
-
-**Hermes (separate system) owns:**
-- OpenRouter API keys and credentials
-- Model routing policy
-- Provider selection
-
-Generated projects reference Hermes at runtime but never embed credentials or model configuration. See `docs/create-project-architecture.md` for the complete architecture.
+Generated projects never contain API keys, credentials, or model/provider settings.
 
 ### Current Status
 
@@ -253,19 +208,15 @@ Generated projects reference Hermes at runtime but never embed credentials or mo
 ✅ Template materialization engine (issue #33)  
 ✅ Real scaffold starters for nextjs, sveltekit, node_nestjs, python (issues #48, #51)  
 ✅ Template variable rendering and generated standards artifacts  
-✅ Nigel React preset system (issue #35)  
+✅ TanStack Tailwind preset system (issue #35)  
 ✅ Documentation and e2e tests (issue #36)
 
-Projects now include real starter code with proper structure, not just empty directories. The preset system applies opinionated defaults (state management, styling, testing) and documents them in generated project-local artifacts.
+Projects include starter code, tests, and config. The preset system applies opinionated defaults (state management, styling, testing) and documents them in generated project-local artifacts.
 
 ## Composition
 
-This Pack integrates with Matt skills (decide/plan/TDD) and optional Loop hosts. The default path is **context-first**: Pack builds project truth (system-reconstruction + ontologies), Matt decides on that context, Matt /tdd delivers implementation, and Pack gates review against standards and context.
-
-**Read:** [Design/composition.md](./Design/composition.md) for the full Composition index, stage ownership (Demarcation), and handoff points.
+Agents can compose with other agent frameworks and tools. See [Design/composition.md](./Design/composition.md) for integration patterns and handoff points.
 
 ## Status
 
-**Current:** working - 95% complete
-
-Core installer, agents, templates, and tests are in place. Create-project scaffolding with template materialization engine, real scaffold starters, and preset system functional (issues #32-#33, #35, #36, #48). Primary remaining work is first npm release and optional platform installers.
+Core installer, agents, templates, and tests are in place. Create-project scaffolding with template materialization engine, real scaffold starters, and preset system functional (issues #32-#33, #35, #36, #48). Primary remaining work is npm publication and completing the remaining stack scaffolds.

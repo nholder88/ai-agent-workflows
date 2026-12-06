@@ -60,15 +60,15 @@ export function applyPresetToPackageJson(
  * Get package.json overlay for a specific preset and stack.
  */
 function getPackageJsonOverlay(preset: string, stackKey: string): PackageJsonOverlay {
-  if (preset === 'nigel-react') {
-    return getNigelReactOverlay(stackKey);
+  if (preset === 'tanstack-tailwind') {
+    return getTanstackTailwindOverlay(stackKey);
   }
   
   return {};
 }
 
 /**
- * Nigel React preset: TanStack Query + Zustand + Tailwind + Vitest + Playwright
+ * TanStack Tailwind preset: TanStack Query + Tailwind CSS + Testing (Vitest + Playwright)
  * 
  * Uses fill-gaps-only strategy - only adds dependencies that don't exist in scaffold.
  * Never downgrades existing scaffold pins.
@@ -76,7 +76,7 @@ function getPackageJsonOverlay(preset: string, stackKey: string): PackageJsonOve
  * Note: Both Next.js and SvelteKit scaffolds already include most of these tools.
  * Preset fills gaps and documents opinions in AGENTS.md.
  */
-function getNigelReactOverlay(stackKey: string): PackageJsonOverlay {
+function getTanstackTailwindOverlay(stackKey: string): PackageJsonOverlay {
   if (stackKey === 'nextjs') {
     // Next.js scaffold already has: Query ^5.59, Zustand ^5, Vitest ^2.1, Playwright ^1.48
     // Only add Tailwind tooling if missing (fill gaps only)
@@ -118,7 +118,7 @@ export function generatePresetConfigFiles(
 ): Map<string, string> {
   const files = new Map<string, string>();
 
-  if (preset === 'nigel-react' && stackKey === 'nextjs') {
+  if (preset === 'tanstack-tailwind' && stackKey === 'nextjs') {
     // Only generate config files for Next.js - SvelteKit scaffold has them
     files.set('tailwind.config.js', generateTailwindConfig(stackKey));
     files.set('postcss.config.js', generatePostcssConfig());

@@ -213,7 +213,7 @@ Create Options:
   --stack <key>         Stack key for single-stack archetypes (from catalog)
   --frontend <key>      Frontend stack for fullstack (from catalog: nextjs, sveltekit, angular)
   --backend <key>       Backend stack for fullstack (from catalog: node_nestjs, python, go, etc.)
-  --preset <name>       Apply opinionated preset (e.g. nigel-react)
+  --preset <name>       Apply opinionated preset (e.g. tanstack-tailwind)
   --skip-skills         Skip copying workspace skills
   --yes, -y             Non-interactive mode with defaults
 

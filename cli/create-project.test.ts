@@ -166,11 +166,11 @@ describe('create-project argument validation', () => {
       ...baseArgs,
       archetype: 'frontend',
       projectName: 'my-app',
-      preset: 'nigel-react',
+      preset: 'tanstack-tailwind',
     };
 
     const ctx = validateCreateArgs(args);
-    assert.strictEqual(ctx.preset, 'nigel-react');
+    assert.strictEqual(ctx.preset, 'tanstack-tailwind');
   });
 
   it('fails with preset for non-applicable stack', () => {
@@ -178,7 +178,7 @@ describe('create-project argument validation', () => {
       ...baseArgs,
       archetype: 'backend',
       projectName: 'my-service',
-      preset: 'nigel-react',
+      preset: 'tanstack-tailwind',
     };
 
     assert.throws(() => validateCreateArgs(args));
